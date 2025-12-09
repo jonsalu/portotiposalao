@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belleza Soft - Gestão de Salão</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Paleta de Cores Suaves e Modernas */
+            --primary: #7F56D9; /* Roxo Suave */
+            --primary-light: #F4EBFF;
+            --secondary: #F79009; /* Laranja Suave para destaques */
+            --success: #12B76A;
+            --bg-body: #F9FAFB;
+            --bg-card: #FFFFFF;
+            --text-main: #101828;
+            --text-secondary: #667085;
+            --border: #EAECF0;
+            --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(16, 24, 40, 0.1), 0 2px 4px -1px rgba(16, 24, 40, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 0 12px;
+        }
+
+        .logo span {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-link .material-icons-round {
+            font-size: 20px;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #E0E0E0;
+            object-fit: cover;
+        }
+
+        /* --- COMPONENTS & CARDS --- */
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* --- CHARTS & SECTIONS --- */
+        .section-split {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-top: 40px;
+        }
+
+        /* Simulação de Gráfico CSS puro */
+        .bar {
+            width: 12%;
+            background-color: var(--primary);
+            border-radius: 4px 4px 0 0;
+            opacity: 0.8;
+            position: relative;
+            transition: height 1s;
+        }
+        .bar:hover { opacity: 1; }
+        .bar::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* --- LISTAS & TABELAS --- */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: #6941C6; }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .table-container {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-container th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            background: #F9FAFB;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-container td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-active { background: #ECFDF3; color: #027A48; }
+        .status-busy { background: #FFFAEB; color: #B54708; }
+        .status-offline { background: #F2F4F7; color: #344054; }
+
+        /* --- CARDS DE PROFISSIONAIS/SERVIÇOS --- */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+        .profile-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 12px;
+            object-fit: cover;
+        }
+
+        /* --- AGENDA --- */
+        .calendar-view {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .time-slot {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 16px;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .time-label { color: var(--text-secondary); font-size: 14px; }
+        .appointment-card {
+            background: var(--primary-light);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Navegação de Telas */
+        .page-section { display: none; animation: fadeIn 0.3s; }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal (Simples) */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <span class="material-icons-round" style="color:var(--primary)">spa</span>
+            <span>Belleza Soft</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a onclick="navTo('dashboard')" class="nav-link active" id="link-dashboard"><span class="material-icons-round">dashboard</span> Dashboard</a></li>
+            <li class="nav-item"><a onclick="navTo('clientes')" class="nav-link" id="link-clientes"><span class="material-icons-round">people</span> Clientes</a></li>
+            <li class="nav-item"><a onclick="navTo('agenda')" class="nav-link" id="link-agenda"><span class="material-icons-round">calendar_today</span> Agenda</a></li>
+            <li class="nav-item"><a onclick="navTo('servicos')" class="nav-link" id="link-servicos"><span class="material-icons-round">content_cut</span> Serviços</a></li>
+            <li class="nav-item"><a onclick="navTo('profissionais')" class="nav-link" id="link-profissionais"><span class="material-icons-round">badge</span> Profissionais</a></li>
+            <li class="nav-item"><a onclick="navTo('financeiro')" class="nav-link" id="link-financeiro"><span class="material-icons-round">attach_money</span> Financeiro</a></li>
+            <li class="nav-item"><a onclick="navTo('config')" class="nav-link" id="link-config"><span class="material-icons-round">settings</span> Configurações</a></li>
+        </ul>
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+            <div class="user-profile" style="padding: 0 12px;">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=random" class="avatar" alt="Admin">
+                <div style="font-size: 14px;">
+                    <p style="font-weight: 600;">Gerente</p>
+                    <p style="color: var(--text-secondary); font-size: 12px;">admin@salao.com</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <header class="header">
+            <div class="page-title">
+                <h1 id="header-title">Visão Geral</h1>
+                <p id="header-subtitle">Bem-vindo de volta ao painel de controle.</p>
+            </div>
+            <div style="display: flex; gap: 16px;">
+                <button class="btn btn-outline"><span class="material-icons-round">search</span></button>
+                <button class="btn btn-outline"><span class="material-icons-round">notifications</span></button>
+            </div>
+        </header>
+
+        <section id="dashboard" class="page-section active">
+            <div class="grid-dashboard">
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon"><span class="material-icons-round">people</span></div>
+                        <span class="material-icons-round" style="color:var(--success); font-size: 16px;">trending_up</span>
+                    </div>
+                    <div class="stat-value">1,240</div>
+                    <div class="stat-label">Clientes Cadastrados</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon"><span class="material-icons-round">event_available</span></div>
+                    </div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Agendamentos Hoje</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon"><span class="material-icons-round">payments</span></div>
+                        <span class="material-icons-round" style="color:var(--success); font-size: 16px;">trending_up</span>
+                    </div>
+                    <div class="stat-value">R$ 3.4k</div>
+                    <div class="stat-label">Faturamento Hoje</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon"><span class="material-icons-round">star</span></div>
+                    </div>
+                    <div class="stat-value">Escova</div>
+                    <div class="stat-label">Serviço Top #1</div>
+                </div>
+            </div>
+
+            <div class="section-split">
+                <div class="card">
+                    <div class="list-header">
+                        <h3>Faturamento Semanal</h3>
+                        <select style="border:none; bg:transparent; font-weight:600; color:var(--text-secondary)"><option>Últimos 7 dias</option></select>
+                    </div>
+                    <div class="chart-container">
+                        <div class="bar" style="height: 40%;" data-label="Seg"></div>
+                        <div class="bar" style="height: 60%;" data-label="Ter"></div>
+                        <div class="bar" style="height: 55%;" data-label="Qua"></div>
+                        <div class="bar" style="height: 80%;" data-label="Qui"></div>
+                        <div class="bar" style="height: 95%;" data-label="Sex"></div>
+                        <div class="bar" style="height: 100%;" data-label="Sáb"></div>
+                        <div class="bar" style="height: 10%; background-color:#ddd;" data-label="Dom"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="card">
+                        <h3>Próximos Clientes</h3>
+                        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="https://ui-avatars.com/api/?name=Ana+P&background=random" class="avatar" style="width: 32px; height: 32px;">
+                                <div><p style="font-size: 13px; font-weight: 600;">Ana Paula</p><p style="font-size: 11px; color: var(--text-secondary)">14:00 - Corte</p></div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="https://ui-avatars.com/api/?name=Carla+M&background=random" class="avatar" style="width: 32px; height: 32px;">
+                                <div><p style="font-size: 13px; font-weight: 600;">Carla M.</p><p style="font-size: 11px; color: var(--text-secondary)">14:30 - Manicure</p></div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="https://ui-avatars.com/api/?name=Julia+S&background=random" class="avatar" style="width: 32px; height: 32px;">
+                                <div><p style="font-size: 13px; font-weight: 600;">Julia S.</p><p style="font-size: 11px; color: var(--text-secondary)">15:00 - Hidratação</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Status Equipe</h3>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;">
+                             <div style="text-align: center;">
+                                <div style="position: relative; display: inline-block;">
+                                    <img src="https://ui-avatars.com/api/?name=Joana&background=FFEBEE" class="avatar">
+                                    <span style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: var(--success); border-radius: 50%; border: 2px solid white;"></span>
+                                </div>
+                                <p style="font-size: 11px; margin-top: 4px;">Joana</p>
+                             </div>
+                             <div style="text-align: center;">
+                                <div style="position: relative; display: inline-block;">
+                                    <img src="https://ui-avatars.com/api/?name=Mari&background=E3F2FD" class="avatar">
+                                    <span style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: #F79009; border-radius: 50%; border: 2px solid white;"></span>
+                                </div>
+                                <p style="font-size: 11px; margin-top: 4px;">Mari</p>
+                             </div>
+                             <div style="text-align: center;">
+                                <div style="position: relative; display: inline-block;">
+                                    <img src="https://ui-avatars.com/api/?name=Luiza&background=F3E5F5" class="avatar">
+                                    <span style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: #98A2B3; border-radius: 50%; border: 2px solid white;"></span>
+                                </div>
+                                <p style="font-size: 11px; margin-top: 4px;">Luiza</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clientes" class="page-section">
+            <div class="card">
+                <div class="list-header">
+                    <div style="display: flex; gap: 12px;">
+                        <input type="text" placeholder="Buscar cliente..." style="padding: 8px; border: 1px solid var(--border); border-radius: 8px;">
+                        <select style="padding: 8px; border: 1px solid var(--border); border-radius: 8px;"><option>Todos</option></select>
+                    </div>
+                    <button class="btn btn-primary"><span class="material-icons-round">add</span> Novo Cliente</button>
+                </div>
+                <table class="table-container">
+                    <thead>
+                        <tr>
+                            <th>CLIENTE</th>
+                            <th>CONTATO</th>
+                            <th>ÚLTIMA VISITA</th>
+                            <th>GASTO TOTAL</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="display: flex; align-items: center; gap: 12px;">
+                                <img src="https://ui-avatars.com/api/?name=Fernanda+S&background=random" class="avatar">
+                                <b>Fernanda Silva</b>
+                            </td>
+                            <td>(11) 99999-0000</td>
+                            <td>12/10/2023</td>
+                            <td>R$ 1.250,00</td>
+                            <td><span class="material-icons-round" style="color:var(--text-secondary); cursor: pointer; font-size: 18px;">edit</span></td>
+                        </tr>
+                        <tr>
+                            <td style="display: flex; align-items: center; gap: 12px;">
+                                <img src="https://ui-avatars.com/api/?name=Patricia+L&background=random" class="avatar">
+                                <b>Patricia Lima</b>
+                            </td>
+                            <td>(11) 98888-1111</td>
+                            <td>Ontem</td>
+                            <td>R$ 450,00</td>
+                            <td><span class="material-icons-round" style="color:var(--text-secondary); cursor: pointer; font-size: 18px;">edit</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="agenda" class="page-section">
+            <div class="list-header">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-outline"><span class="material-icons-round">chevron_left</span></button>
+                    <h3 style="min-width: 150px; text-align: center;">Outubro 2023</h3>
+                    <button class="btn btn-outline"><span class="material-icons-round">chevron_right</span></button>
+                </div>
+                <button class="btn btn-primary" onclick="toggleModal()"><span class="material-icons-round">add</span> Agendar</button>
+            </div>
+            
+            <div class="section-split">
+                <div class="card calendar-view">
+                    <h4 style="color: var(--text-secondary); margin-bottom: 12px;">Agenda de Hoje (14/10)</h4>
+                    
+                    <div class="time-slot">
+                        <span class="time-label">09:00</span>
+                        <div style="border-bottom: 1px dashed var(--border); width: 100%;"></div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <span class="time-label">10:00</span>
+                        <div class="appointment-card">
+                            <div>
+                                <b>Maria Souza</b> <br>
+                                <span style="font-size: 12px; color: #444;">Corte e Coloração • Prof. Joana</span>
+                            </div>
+                            <span class="status-badge status-active">Confirmado</span>
+                        </div>
+                    </div>
+
+                    <div class="time-slot">
+                        <span class="time-label">11:00</span>
+                        <div style="border-bottom: 1px dashed var(--border); width: 100%;"></div>
+                    </div>
+
+                    <div class="time-slot">
+                        <span class="time-label">12:00</span>
+                        <div class="appointment-card" style="background-color: #FFF4E5; border-color: #F79009;">
+                            <div>
+                                <b>Almoço Equipe</b> <br>
+                                <span style="font-size: 12px; color: #444;">Todos</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Filtros</h3>
+                    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+                        <label style="font-size: 13px; font-weight: 500;">Profissional</label>
+                        <select class="btn-outline" style="width: 100%; padding: 8px;"><option>Todos</option><option>Joana</option></select>
+                        
+                        <label style="font-size: 13px; font-weight: 500;">Status</label>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <span class="status-badge status-active">Confirmados</span>
+                            <span class="status-badge status-offline">Pendentes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicos" class="page-section">
+            <div class="list-header">
+                <h3>Catálogo de Serviços</h3>
+                <button class="btn btn-primary"><span class="material-icons-round">add</span> Novo Serviço</button>
+            </div>
+            <div class="grid-cards">
+                <div class="card profile-card" style="text-align: left;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="material-icons-round" style="background: var(--primary-light); color: var(--primary); padding: 8px; border-radius: 8px;">content_cut</span>
+                        <span class="material-icons-round" style="color: var(--text-secondary); cursor: pointer;">more_vert</span>
+                    </div>
+                    <h3 style="margin-top: 16px;">Corte Feminino</h3>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 16px;">Lavar, cortar e finalizar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
+                        <span style="font-weight: 700;">R$ 80,00</span>
+                        <span style="font-size: 12px; color: var(--text-secondary);">45 min</span>
+                    </div>
+                </div>
+                
+                <div class="card profile-card" style="text-align: left;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="material-icons-round" style="background: #FEF3F2; color: #F04438; padding: 8px; border-radius: 8px;">brush</span>
+                        <span class="material-icons-round" style="color: var(--text-secondary); cursor: pointer;">more_vert</span>
+                    </div>
+                    <h3 style="margin-top: 16px;">Manicure Completa</h3>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 16px;">Cutilagem e esmaltação.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
+                        <span style="font-weight: 700;">R$ 45,00</span>
+                        <span style="font-size: 12px; color: var(--text-secondary);">40 min</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="profissionais" class="page-section">
+            <div class="list-header">
+                <h3>Equipe</h3>
+                <button class="btn btn-primary"><span class="material-icons-round">add</span> Adicionar</button>
+            </div>
+            <div class="grid-cards">
+                <div class="card profile-card">
+                    <img src="https://ui-avatars.com/api/?name=Joana+M&background=FFEBEE" alt="">
+                    <h3>Joana Mattos</h3>
+                    <p style="color: var(--primary); font-size: 13px; margin-bottom: 12px;">Especialista em Colorimetria</p>
+                    <div style="display: flex; justify-content: center; gap: 4px; margin-bottom: 16px; color: #F79009; font-size: 14px;">
+                        <span class="material-icons-round" style="font-size: 16px;">star</span> 4.9
+                        <span style="color: var(--text-secondary);">(120 atendimentos)</span>
+                    </div>
+                    <span class="status-badge status-active">Atendendo</span>
+                    <div style="margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="btn btn-outline" style="justify-content: center;">Agenda</button>
+                        <button class="btn btn-outline" style="justify-content: center;">Perfil</button>
+                    </div>
+                </div>
+
+                <div class="card profile-card">
+                    <img src="https://ui-avatars.com/api/?name=Roberta+S&background=E3F2FD" alt="">
+                    <h3>Roberta Silva</h3>
+                    <p style="color: var(--primary); font-size: 13px; margin-bottom: 12px;">Manicure & Pedicure</p>
+                    <div style="display: flex; justify-content: center; gap: 4px; margin-bottom: 16px; color: #F79009; font-size: 14px;">
+                        <span class="material-icons-round" style="font-size: 16px;">star</span> 4.8
+                        <span style="color: var(--text-secondary);">(98 atendimentos)</span>
+                    </div>
+                    <span class="status-badge status-offline">Folga</span>
+                    <div style="margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="btn btn-outline" style="justify-content: center;">Agenda</button>
+                        <button class="btn btn-outline" style="justify-content: center;">Perfil</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="financeiro" class="page-section">
+            <div class="card">
+                <div class="list-header">
+                    <h3>Movimentação Financeira</h3>
+                    <div style="display: flex; gap: 12px;">
+                        <div class="stat-value" style="font-size: 20px;">R$ 12.450,00 <span style="font-size: 12px; color: var(--success);">+12% mês</span></div>
+                    </div>
+                </div>
+                <table class="table-container">
+                    <thead><tr><th>DATA</th><th>DESCRIÇÃO</th><th>VALOR</th><th>STATUS</th></tr></thead>
+                    <tbody>
+                        <tr><td>Hoje, 14:00</td><td>Pagamento: Ana Paula (Corte)</td><td style="color: var(--success);">+ R$ 150,00</td><td><span class="status-badge status-active">Pago</span></td></tr>
+                        <tr><td>Hoje, 10:00</td><td>Compra Produtos L'Oréal</td><td style="color: #F04438;">- R$ 450,00</td><td><span class="status-badge status-active">Pago</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section id="config" class="page-section">
+            <div class="card" style="max-width: 600px;">
+                <h3>Configurações Gerais</h3>
+                <br>
+                <div class="form-group">
+                    <label>Nome do Salão</label>
+                    <input type="text" value="Belleza Soft">
+                </div>
+                <div class="form-group">
+                    <label>Cor do Tema</label>
+                    <div style="display: flex; gap: 8px;">
+                        <div style="width: 30px; height: 30px; background: #7F56D9; border-radius: 50%; border: 2px solid var(--text-main);"></div>
+                        <div style="width: 30px; height: 30px; background: #D946EF; border-radius: 50%;"></div>
+                        <div style="width: 30px; height: 30px; background: #000; border-radius: 50%;"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary">Salvar Alterações</button>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="modal-backdrop" id="modalAgendamento">
+        <div class="modal">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                <h3>Novo Agendamento</h3>
+                <span class="material-icons-round" style="cursor: pointer;" onclick="toggleModal()">close</span>
+            </div>
+            <div class="form-group">
+                <label>Cliente</label>
+                <input type="text" placeholder="Buscar cliente...">
+            </div>
+            <div class="form-group">
+                <label>Serviço</label>
+                <select>
+                    <option>Selecione...</option>
+                    <option>Corte Feminino - R$ 80</option>
+                    <option>Manicure - R$ 45</option>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date">
+                </div>
+                <div class="form-group">
+                    <label>Hora</label>
+                    <input type="time">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Profissional</label>
+                <select><option>Joana Mattos</option><option>Roberta Silva</option></select>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="toggleModal()">Confirmar Agendamento</button>
+        </div>
+    </div>
+
+    <script>
+        // Função simples de navegação
+        function navTo(pageId) {
+            // Remove classe active de todos os links e seções
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+
+            // Adiciona active no alvo
+            document.getElementById('link-' + pageId).classList.add('active');
+            document.getElementById(pageId).classList.add('active');
+
+            // Atualiza cabeçalho (apenas cosmético)
+            const titles = {
+                'dashboard': 'Visão Geral',
+                'clientes': 'Gestão de Clientes',
+                'agenda': 'Agenda do Salão',
+                'servicos': 'Serviços Oferecidos',
+                'profissionais': 'Equipe',
+                'financeiro': 'Controle Financeiro',
+                'config': 'Configurações'
+            };
+            document.getElementById('header-title').innerText = titles[pageId];
+        }
+
+        // Função do Modal
+        function toggleModal() {
+            const modal = document.getElementById('modalAgendamento');
+            if (modal.classList.contains('open')) {
+                modal.classList.remove('open');
+            } else {
+                modal.classList.add('open');
+            }
+        }
+    </script>
+</body>
+</html>
